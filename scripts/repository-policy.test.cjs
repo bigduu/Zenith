@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
@@ -37,24 +38,30 @@ test("wrapper workflows only check source and cannot dispatch or publish", () =>
   }
 });
 
-test("policy runs when a retired script is restored without other file changes", () => {
+test("repository policy runs for every wrapper pull request without repeating on Main", () => {
   const policy = readFileSync(path.join(root, ".github/workflows/repository-policy.yml"), "utf8");
   assert.doesNotMatch(policy, /^  push:/m, "Main must not repeat feature policy tests");
-  const eventFilters = [policy.match(/  pull_request:([\s\S]*?)\npermissions:/)?.[1]];
-  for (const filter of eventFilters) {
-    assert.ok(filter, "Feature pull requests must check policy changes");
-    const patterns = [...filter.matchAll(/^\s+- "([^"]+)"$/gm)].map((match) => match[1]);
-    for (const changed of [
-      "scripts/release-publication.cjs",
-      "scripts/release-train-policy.cjs",
-      "scripts/finalize-bodhi-release.cjs",
-      "scripts/verify-bamboo-publication.py",
-      "scripts/repository-policy.test.cjs",
-      "docs/delivery-workflow.md",
-    ]) {
-      assert.ok(patterns.some((pattern) => path.matchesGlob(changed, pattern)), `Policy would miss ${changed}`);
-    }
-  }
+  const pullRequest = policy.match(/^  pull_request:\n([\s\S]*?)^permissions:/m)?.[1];
+  assert.ok(pullRequest, "Wrapper pull requests must run repository policy");
+  assert.doesNotMatch(pullRequest, /^\s+paths(?:-ignore)?:/m, "Path filters can bypass the source policy");
+});
+
+test("internal planning and audit prose belongs outside the wrapper source tree", () => {
+  const operationalDocuments = new Set([
+    ".github/pull_request_template.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "README.zh-CN.md",
+    "docs/ci-workflow-audit.md",
+    "docs/delivery-workflow.md",
+  ]);
+  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" });
+  const unexpected = tracked.split("\0")
+    .filter((file) => /\.(?:md|mdx|markdown|rst|adoc|asciidoc|org|wiki|txt)$/i.test(file))
+    .filter((file) => !operationalDocuments.has(file))
+    .sort();
+  assert.deepEqual(unexpected, [], "Capture current behavior in executable source and future work in Issues");
 });
 
 test("current playbook and READMEs point to repository-owned publishers", () => {

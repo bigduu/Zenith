@@ -13,10 +13,21 @@ Zenith is a thin monorepo wrapper around eight Git submodules:
 
 Root files (`README.md`, `.gitmodules`) manage submodule pointers; most feature work happens inside submodules.
 
-Key architecture docs:
-- `bamboo/docs/design/architecture-overview.md` — start here: how the broker-mediated sub-agent system deploys (broker / orchestrator / worker), how the crates are organized, and how the deployment capability works.
-- `bamboo/docs/design/remote-mailbox-broker-design.md` — the standalone message broker + `ask_agent`/`deploy_agent` design (SHIPPED status).
-- `bamboo/docs/design/remote-actor-plan.md` — remote-actor seams (P0/P1/P2): launcher / discovery / placement abstractions.
+Follow implementation and tests for the architecture:
+- `bamboo/crates/engine/bamboo-engine/src/external_agents/local_task.rs` owns the local Child execution path.
+- `bamboo/crates/engine/bamboo-engine/src/external_agents/actor_adapter.rs` binds Actor execution to the Host.
+- `bamboo/crates/app/bamboo-broker/src/` and `bamboo/tests/broker_deploy_e2e.rs` define and exercise broker delivery.
+
+## Implementation Evidence
+
+Record current behavior in its owning code, schemas, workflows, and executable
+tests. File one Issue in the owning repository for each independently verifiable
+capability that is still missing. Include the current source boundary and the
+testable outcome. Remove internal planning notes and dated audit prose after any
+live references and outstanding work have a durable home.
+
+Repository Policy limits prose files in the Zenith wrapper to its public entry
+points and active contributor, PR, and delivery controls.
 
 ## Shared Memory via Jiandu MCP
 
