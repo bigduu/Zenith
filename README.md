@@ -166,7 +166,7 @@ The [Homebrew tap](https://github.com/bigduu/homebrew-tap) follows the verified 
 
 - [Release playbook](./AGENTS.md#release-playbook)
 - [Bamboo architecture](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
-- [Pavilion architecture overview](https://github.com/bigduu/Pavilion/blob/main/articles/zenith-architecture-overview.md)
+- [Pavilion repository map in site source](https://github.com/bigduu/Pavilion/blob/main/src/constants.ts)
 
 ## License
 

@@ -150,7 +150,7 @@ Bamboo 内嵌前端与 Bodhi 外置静态资源可以使用各自接受的 Lotus
 
 - [发布手册](./AGENTS.md#release-playbook)
 - [Bamboo 架构](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
-- [Pavilion 架构总览](https://github.com/bigduu/Pavilion/blob/main/articles/zenith-architecture-overview.md)
+- [Pavilion 网站源码中的仓库索引](https://github.com/bigduu/Pavilion/blob/main/src/constants.ts)
 
 ## 许可证
 
