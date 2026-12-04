@@ -20,7 +20,7 @@ agent：它用工具处理你的项目，高风险操作前先征求你的同意
 ![Bodhi 打开的界面 Lotus Next 在 Bamboo 中创建项目，并为新任务选择工作区。](docs/readme-refresh/demos/project-workspace.gif)
 
 在浏览器中连接 Bamboo 源码录制，使用一次性的演示数据；只准备项目上下文，没有调用模型。
-[静态图片](docs/readme-refresh/demos/project-workspace.png) · [更多录屏](docs/readme-refresh/README.md#recordings)
+[静态图片](docs/readme-refresh/demos/project-workspace.png) · [简牍记忆演示](docs/readme-refresh/demos/memory-console.gif) · [Nova 浏览器演示](docs/readme-refresh/demos/browser-checklist.gif)
 
 ## 开始使用
 
@@ -78,10 +78,7 @@ brew install --cask bigduu/tap/bodhi
 模块链接打开上游文档，递归 clone 仍保留本仓库记录的源码 pin。本仓库固定了八个源码仓库的提交。
 这些 pin、上游开发分支和已发布的二进制或包可能不同。
 
-截至 2026-10-04 的最新发布版本：Bodhi `app-v2026.9.20`、Bamboo crate `2026.9.20`、Nova `v0.2.1`、
-简牍 `v0.2.0`、Magpie `v0.1.1`。Nova `0.3.0`、简牍 `0.3.0` 和 Magpie `0.1.2` 只是已经合并到各自
-默认分支的版本号变更，还没有发布。依赖某个功能之前，请先查看对应模块的 Releases 页面。发布配置中的
-版本号不代表发布已经成功。精确提交和限制见[核对记录与演示](./docs/readme-refresh/README.md)。
+已发布版本以所属模块的 Releases 页面或包注册表为准。
 
 ### 本地试用源码
 
@@ -154,7 +151,6 @@ Bamboo 内嵌前端与 Bodhi 外置静态资源可以使用各自接受的 Lotus
 - [发布手册](./AGENTS.md#release-playbook)
 - [Bamboo 架构](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
 - [Pavilion 架构总览](https://github.com/bigduu/Pavilion/blob/main/articles/zenith-architecture-overview.md)
-- [文档核对、录屏与已知限制](./docs/readme-refresh/README.md)
 
 ## 许可证
 

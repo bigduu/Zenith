@@ -23,7 +23,7 @@ Zenith) is the index for the desktop app, the agent runtime and its MCP tools.
 ![Lotus Next, the interface Bodhi opens, creates a project in Bamboo and selects its workspace for a new task.](docs/readme-refresh/demos/project-workspace.gif)
 
 Recorded in a browser against Bamboo source with disposable demo data; it
-prepares project context without calling a model. [Static image](docs/readme-refresh/demos/project-workspace.png) · [More recordings](docs/readme-refresh/README.md#recordings)
+prepares project context without calling a model. [Static image](docs/readme-refresh/demos/project-workspace.png) · [Jiandu memory demo](docs/readme-refresh/demos/memory-console.gif) · [Nova browser demo](docs/readme-refresh/demos/browser-checklist.gif)
 
 ## Get started
 
@@ -90,13 +90,7 @@ Module links open the upstream documentation; recursive clones retain the source
 pins recorded here. This repository pins eight source repositories. Those pins,
 upstream development branches and published binaries/packages can differ.
 
-Latest published releases as of 2026-10-04: Bodhi `app-v2026.9.20`, Bamboo crate
-`2026.9.20`, Nova `v0.2.1`, Jiandu `v0.2.0` and Magpie `v0.1.1`. Nova `0.3.0`,
-Jiandu `0.3.0` and Magpie `0.1.2` are version bumps merged on their default
-branches and not yet released. Check each module's Releases page before relying
-on a feature. A source pin is not evidence that its
-release finished. See the [audit and demonstrations](./docs/readme-refresh/README.md)
-for exact revisions and limitations.
+Check the owning module's Releases page or package registry for published versions.
 
 ### Try the source locally
 
@@ -173,7 +167,6 @@ The [Homebrew tap](https://github.com/bigduu/homebrew-tap) follows the verified 
 - [Release playbook](./AGENTS.md#release-playbook)
 - [Bamboo architecture](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
 - [Pavilion architecture overview](https://github.com/bigduu/Pavilion/blob/main/articles/zenith-architecture-overview.md)
-- [Documentation audit, recordings and known limitations](./docs/readme-refresh/README.md)
 
 ## License
 

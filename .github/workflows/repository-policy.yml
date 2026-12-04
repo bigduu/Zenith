@@ -3,12 +3,6 @@ name: Repository Policy
 on:
   pull_request:
     branches: [main]
-    paths:
-      - ".github/**"
-      - "scripts/**"
-      - "AGENTS.md"
-      - "README*.md"
-      - "docs/delivery-workflow.md"
 
 permissions:
   contents: read
@@ -29,7 +23,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Verify release ownership boundaries
+      - name: Verify repository policy
         run: node --test scripts/repository-policy.test.cjs
 
       - name: Validate workflow syntax
