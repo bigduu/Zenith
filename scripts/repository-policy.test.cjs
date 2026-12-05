@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
-const { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
@@ -23,6 +23,13 @@ function fixture(t) {
   return cwd;
 }
 
+function ownership(cwd, revision) {
+  const json = execFileSync("ruby", [path.join(__dirname, "workflow-ownership.rb"), revision], {
+    cwd, encoding: "utf8",
+  });
+  return JSON.parse(json);
+}
+
 test("Zenith no longer owns downstream release state or recovery", () => {
   for (const retired of [
     ".github/release-train.config.json",
@@ -40,58 +47,39 @@ test("Zenith no longer owns downstream release state or recovery", () => {
   }
 });
 
-test("wrapper workflows only check source and cannot dispatch or publish", () => {
-  const workflows = path.join(root, ".github/workflows");
-  const files = readdirSync(workflows).filter((file) => /\.ya?ml$/.test(file));
-  assert.ok(files.includes("submodule-guard.yml"), "Preserve source pointer validation");
-  for (const file of files) {
-    const body = readFileSync(path.join(workflows, file), "utf8");
-    assert.match(body, /\bcontents:\s*read\b/, `${file} must be read-only`);
-    assert.doesNotMatch(body, /:\s*write\b/, `${file} must not have write permissions`);
-    assert.doesNotMatch(body, /workflow_dispatch:|schedule:|RELEASE_ORCHESTRATOR_TOKEN/, `${file} must not be a publisher entrypoint`);
-    assert.doesNotMatch(body, /gh\s+(?:workflow\s+run|release\s+)|git\s+(?:push|commit)\b/, `${file} must not orchestrate releases or write versions`);
-  }
-});
-
-test("repository policy runs for every wrapper pull request without repeating on Main", () => {
-  const policy = readFileSync(path.join(root, ".github/workflows/repository-policy.yml"), "utf8");
-  assert.doesNotMatch(policy, /^  push:/m, "Main must not repeat feature policy tests");
-  const pullRequest = policy.match(/^  pull_request:\n([\s\S]*?)^permissions:/m)?.[1];
-  assert.ok(pullRequest, "Wrapper pull requests must run repository policy");
-  assert.doesNotMatch(pullRequest, /^\s+paths(?:-ignore)?:/m, "Path filters can bypass the source policy");
-});
-
-test("internal planning and audit prose belongs outside the wrapper source tree", () => {
-  const operationalDocuments = new Set([
-    ".github/pull_request_template.md",
-    "AGENTS.md",
-    "CLAUDE.md",
-    "README.md",
-    "README.zh-CN.md",
-    "docs/ci-workflow-audit.md",
-    "docs/delivery-workflow.md",
+test("wrapper workflows are read-only and own source validation", () => {
+  const { workflows } = ownership(root, "--worktree");
+  assert.deepEqual(workflows.map(({ owner, status }) => ({ owner, status })), [
+    { owner: "wrapper-source-policy", status: "configured" },
+    { owner: "wrapper-gitlink-validation", status: "configured" },
   ]);
-  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" });
-  const unexpected = tracked.split("\0")
-    .filter((file) => /\.(?:md|mdx|markdown|rst|adoc|asciidoc|org|wiki|txt)$/i.test(file))
-    .filter((file) => !operationalDocuments.has(file))
-    .sort();
-  assert.deepEqual(unexpected, [], "Capture current behavior in executable source and future work in Issues");
-});
-
-test("current playbook and READMEs point to repository-owned publishers", () => {
-  for (const file of ["AGENTS.md", "README.md", "README.zh-CN.md"]) {
+  for (const { path: file } of workflows) {
     const body = readFileSync(path.join(root, file), "utf8");
-    assert.match(body, /bigduu\/Bodhi-AI\/blob\/main\/docs\/releasing\.md/, `${file} must link Bodhi's playbook`);
-    assert.doesNotMatch(body, /\]\([^)]*(?:release-train|nightly-release|recover-bodhi-release|release-policy)/, `${file} must not link a retired release authority`);
+    assert.doesNotMatch(body, /RELEASE_ORCHESTRATOR_TOKEN|gh\s+(?:workflow\s+run|release\s+)|git\s+(?:push|commit)\b/,
+      `${file} must not orchestrate releases or write versions`);
   }
 });
 
-test("the release playbook links the shared release notes contract", () => {
-  const playbook = readFileSync(path.join(root, "AGENTS.md"), "utf8").split("## Release Playbook")[1];
-  const workflow = readFileSync(path.join(root, "docs/delivery-workflow.md"), "utf8");
-  assert.match(playbook, /\]\(docs\/delivery-workflow\.md#release-notes\)/);
-  assert.match(workflow, /^## Release notes$/m);
+test("workflow evidence reports its source and flags a missing or different workflow", (t) => {
+  const cwd = fixture(t);
+  mkdirSync(path.join(cwd, ".github/workflows"), { recursive: true });
+  writeFileSync(path.join(cwd, ".github/workflows/repository-policy.yml"), [
+    "name: Changed role",
+    "on: [workflow_dispatch]",
+    "permissions: write-all",
+    "jobs: {validate: {name: Publish}}",
+    "",
+  ].join("\n"));
+  git(cwd, "add", ".");
+  git(cwd, "commit", "--quiet", "-m", "Workflow fixture");
+  const result = ownership(cwd, "HEAD");
+  assert.deepEqual(result.source, {
+    kind: "git", commit: git(cwd, "rev-parse", "HEAD"), tree: git(cwd, "rev-parse", "HEAD^{tree}"),
+  });
+  assert.deepEqual(result.workflows.map(({ owner, status }) => ({ owner, status })), [
+    { owner: null, status: "unclassified" },
+    { owner: null, status: "missing" },
+  ]);
 });
 
 test("changed gitlinks include additions, removals, updates and literal names", (t) => {
@@ -187,4 +175,54 @@ test("submodule notes require real heading and content on the changed paths", ()
   assert.equal(notesError(changes,
     "## Summary\r\nUpdate accepted inputs.\r\n## Submodule Updates ##\r\n- Pin Jiandu at the protected source revision."),
   null);
+});
+
+const operationalDocuments = new Set([
+  ".github/pull_request_template.md",
+  "AGENTS.md",
+  "README.md",
+  "README.zh-CN.md",
+  "docs/delivery-workflow.md",
+]);
+const contextLimits = new Map([
+  ["AGENTS.md", 256],
+  ["docs/delivery-workflow.md", 512],
+]);
+
+function contextViolations(cwd) {
+  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd, encoding: "utf8" }).split("\0");
+  const violations = tracked
+    .filter((file) => /\.(?:md|mdx|mdc|markdown|rst|adoc|asciidoc|org|wiki|txt|rules)$/i.test(file) ||
+      /(?:^|\/)(?:\.cursor(?:\/|$)|\.cursorrules$|\.agents\/skills\/|\.agent\/workflows\/|\.claude\/(?:rules|skills)\/|\.codex\/(?:rules|skills)\/)/i.test(file))
+    .filter((file) => !operationalDocuments.has(file));
+  for (const [file, limit] of contextLimits) {
+    const metadata = lstatSync(path.join(cwd, file), { throwIfNoEntry: false });
+    if (!tracked.includes(file) || !metadata?.isFile() || metadata.size > limit) {
+      violations.push(`${file} must be a tracked file of at most ${limit} bytes`);
+    }
+  }
+  return violations.sort();
+}
+
+test("repository context fits the measured policy and source admissions", () => {
+  assert.deepEqual(contextViolations(root), [],
+    "Capture implemented behavior in executable source and future work in Issues");
+});
+
+test("agent context budgets count UTF-8 and reject alternate rule and skill files", (t) => {
+  const cwd = fixture(t);
+  mkdirSync(path.join(cwd, ".agents/skills/extra"), { recursive: true });
+  mkdirSync(path.join(cwd, "docs"), { recursive: true });
+  writeFileSync(path.join(cwd, "AGENTS.md"), "界".repeat(86));
+  writeFileSync(path.join(cwd, "docs/delivery-workflow.md"), "Delivery links");
+  writeFileSync(path.join(cwd, ".agents/skills/extra/SKILL.md"), "Extra instructions");
+  writeFileSync(path.join(cwd, ".cursorrules"), "Extra instructions");
+  writeFileSync(path.join(cwd, "CLAUDE.md"), "Extra instructions");
+  git(cwd, "add", ".");
+  assert.deepEqual(contextViolations(cwd), [
+    ".agents/skills/extra/SKILL.md",
+    ".cursorrules",
+    "AGENTS.md must be a tracked file of at most 256 bytes",
+    "CLAUDE.md",
+  ]);
 });

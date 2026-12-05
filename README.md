@@ -154,17 +154,12 @@ Nova's native capabilities depend on the operating system and granted permission
 
 Zenith owns documentation and eight gitlinks; feature code and publication live in the modules. Use isolated branches and follow [AGENTS.md](./AGENTS.md). `git submodule status` shows the checked-out revisions; initialization preserves the recorded pins. Updating them is a separate reviewed change, not a prerequisite for publishing Bodhi.
 
-Bodhi publishes from its own repository: see the [Bodhi release playbook](https://github.com/bigduu/Bodhi-AI/blob/main/docs/releasing.md). The [shared delivery workflow](docs/delivery-workflow.md) defines feature-owned Unit/E2E, one versioned release build, and metadata-only main promotion, with an explicit migration activation table. The current native targets are macOS ARM64, Linux x64 and Windows x64; historical releases retain their original target contracts. Recovery reuses the original successful build attempt and asset identities. Zenith does not allocate versions, dispatch publishers, wait for releases, or recover drafts.
+The producer repositories publish their own releases. The exact platform and artifact requirements live in the [Bodhi release playbook](https://github.com/bigduu/Bodhi-AI/blob/main/docs/releasing.md), the [Bamboo publisher](https://github.com/bigduu/Bamboo-agent/blob/main/.github/workflows/publish-crate.yml), and the [Lotus Next publisher](https://github.com/bigduu/lotus-next/blob/main/.github/workflows/publish-npm.yml).
 
-Bamboo owns its [crate and binary publisher](https://github.com/bigduu/Bamboo-agent/blob/main/.github/workflows/publish-crate.yml), and Lotus Next owns its [npm publisher](https://github.com/bigduu/lotus-next/blob/main/.github/workflows/publish-npm.yml). Their release-source admission changes are tracked separately from feature CI; do not treat a pending migration as active. Publish and verify a producer artifact once, then accept its exact identity through the consumer's reviewed lock update. A Bodhi shell release reuses its locked published Bamboo binary; it does not require a new Bamboo crate publication.
-
-Bamboo's embedded frontend and Bodhi's external static directory may use different accepted Lotus Next artifacts. Each consumer owns its exact package version, source and hashes. Bodhi validates its published binary manifest and all frontend resources, then proves its external static directory is served by the actual bundled sidecar. Do not substitute one consumer's lock or a moving `latest` for another. Zenith's development gitlinks can advance independently of these artifact locks.
-
-The old shared train, nightly version writer and root recovery tooling are retired. Historical tags, published assets and audit snapshots remain evidence of their original runs; they are not current release entrypoints. Repository Policy checks this ownership boundary locally, while Submodule Guard validates source-pointer updates.
+Bamboo and Bodhi verify the exact published inputs recorded in their consumer locks. Zenith gitlinks track accepted source for development. Repository Policy and Submodule Guard validate those wrapper changes.
 
 The [Homebrew tap](https://github.com/bigduu/homebrew-tap) follows the verified stable releases of Bodhi, Jiandu, and Nova through an update PR checked on ARM64 and Intel macOS. Run `brew update`, then `brew upgrade bigduu/tap/jiandu bigduu/tap/nova` and `brew upgrade --cask bigduu/tap/bodhi` to upgrade installed packages; newer source code alone does not advance the tap.
 
-- [Release playbook](./AGENTS.md#release-playbook)
 - [Bamboo architecture](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
 - [Pavilion repository map in site source](https://github.com/bigduu/Pavilion/blob/main/src/constants.ts)
 
