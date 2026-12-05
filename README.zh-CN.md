@@ -142,13 +142,10 @@ Nova 的原生能力取决于操作系统和权限，源码中的浏览器启动
 
 Zenith 维护文档和八个 gitlink；功能代码与发布由各模块负责。请使用隔离分支并遵循 [AGENTS.md](./AGENTS.md)。`git submodule status` 可查看检出提交，初始化会遵守已记录的 pin。更新 pin 是单独审核的改动，不是 Bodhi 发布的前置步骤。
 
-Bodhi 在自己的仓库发布，操作见 [Bodhi 发布手册](https://github.com/bigduu/Bodhi-AI/blob/main/docs/releasing.md)。[统一交付流程](docs/delivery-workflow.md) 规定 feature 自己完成并修复 Unit/E2E、release 只构建一次正式产物、main 只接纳稳定代码和版本记录，并明确标注迁移是否已启用。当前原生目标为 macOS ARM64、Linux x64、Windows x64；历史发布保留原来的平台要求。恢复只复用原始成功构建 attempt 和制品身份。Zenith 不分配版本、调度发布、等待发布或恢复草稿。
+由各产品仓库负责发布。平台与制品要求以各自的流程为准。[Bodhi 发布手册](https://github.com/bigduu/Bodhi-AI/blob/main/docs/releasing.md) · [Bamboo 发布流程](https://github.com/bigduu/Bamboo-agent/blob/main/.github/workflows/publish-crate.yml) · [Lotus Next 发布流程](https://github.com/bigduu/lotus-next/blob/main/.github/workflows/publish-npm.yml)。
 
-Bamboo 的 [crate 与二进制发布](https://github.com/bigduu/Bamboo-agent/blob/main/.github/workflows/publish-crate.yml)和 Lotus Next 的 [npm 发布](https://github.com/bigduu/lotus-next/blob/main/.github/workflows/publish-npm.yml)分别由生产者负责。先发布并验证新制品，再通过消费者 PR 更新精确版本、源码和摘要锁。Bodhi 发布桌面壳复用已锁定的 Bamboo 二进制，不要求重新发布 Bamboo crate，也不修改上游版本。
+Bamboo 和 Bodhi 校验各自锁定的已发布制品。Zenith 的 gitlink 跟踪已接纳的开发源码，Repository Policy 和 Submodule Guard 负责检查这类变更。
 
-Bamboo 内嵌前端与 Bodhi 外置静态资源可以使用各自接受的 Lotus Next 制品；两者分别校验自己的锁。Zenith 开发源码指针可以独立前进，不再决定消费制品版本。旧共享 train、nightly 版本回写和根仓库恢复工具已退役，历史标签、已发布制品和带日期的审计记录继续保留。根仓库只执行本地只读策略检查与 Submodule Guard。
-
-- [发布手册](./AGENTS.md#release-playbook)
 - [Bamboo 架构](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
 - [Pavilion 网站源码中的仓库索引](https://github.com/bigduu/Pavilion/blob/main/src/constants.ts)
 
