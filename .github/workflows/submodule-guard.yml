@@ -24,108 +24,30 @@ jobs:
       - name: Validate changed submodule pointers
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          set -euo pipefail
-
-          base_sha="$BASE_SHA"
-          if [ -z "$base_sha" ] || [[ "$base_sha" =~ ^0+$ ]] || ! git cat-file -e "$base_sha^{commit}"; then
-            base_sha="$(git rev-parse HEAD^)"
-          fi
-
-          changed="$(
-            git diff --raw --no-renames "$base_sha" HEAD |
-              awk 'substr($1, 2) == "160000" || $2 == "160000" { print $6 }'
-          )"
-          if [ -z "$changed" ]; then
-            echo "No submodule pointer changes detected."
-            exit 0
-          fi
-
-          current=()
-          while IFS= read -r path; do
-            if [ "$(git ls-tree HEAD "$path" | awk '{print $1}')" = "160000" ]; then
-              current+=("$path")
-            else
-              echo "Submodule removed: $path"
-            fi
-          done <<< "$changed"
-          if [ "${#current[@]}" -eq 0 ]; then
-            exit 0
-          fi
-
-          git submodule sync -- "${current[@]}"
-          git submodule update --init -- "${current[@]}"
-
-          for path in "${current[@]}"; do
-            expected="$(git ls-tree HEAD "$path" | awk '{print $3}')"
-            actual="$(git -C "$path" rev-parse HEAD)"
-            echo "Checking $path: expected=$expected actual=$actual"
-            if [ "$expected" != "$actual" ]; then
-              echo "Submodule pointer mismatch for $path"
-              exit 1
-            fi
-          done
-
-          git submodule status -- "${current[@]}"
+        run: node scripts/submodule-guard.cjs
 
   require-submodule-notes:
     name: Require Submodule Notes (PR)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout pull request merge snapshot
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
       - name: Validate submodule update notes in PR body
         uses: actions/github-script@v9
         with:
           script: |
-            // `core` is injected by github-script; redeclaring it is a
-            // SyntaxError that failed this check on every PR.
-            const { owner, repo } = context.repo;
-            const pull_number = context.payload.pull_request.number;
-
-            const files = await github.paginate(github.rest.pulls.listFiles, {
-              owner,
-              repo,
-              pull_number,
-              per_page: 100,
-            });
-
-            const changed = files.map((f) => f.filename);
-            const watched = new Set([".gitmodules", "bamboo", "bodhi", "lotus"]);
-            const touchedSubmodules = changed.filter((f) => watched.has(f));
-
-            if (touchedSubmodules.length === 0) {
-              core.info("No submodule pointer changes detected.");
-              return;
+            const { submoduleChanges, notesError } = require("./scripts/submodule-guard.cjs");
+            const { base, body } = context.payload.pull_request;
+            const changes = submoduleChanges(process.cwd(), base.sha);
+            const error = notesError(changes, body);
+            if (error) {
+              core.setFailed(error);
+            } else if (changes.length) {
+              core.info(`Submodule update notes validated for: ${changes.map(({ file }) => file).join(", ")}`);
+            } else {
+              core.info("No submodule changes detected.");
             }
-
-            const body = (context.payload.pull_request.body || "").trim();
-            if (!body) {
-              core.setFailed(
-                `Submodule pointers changed (${touchedSubmodules.join(", ")}), but PR body is empty.`,
-              );
-              return;
-            }
-
-            const match = body.match(/##\s*Submodule Updates\s*([\s\S]*?)(?:\n##\s|$)/i);
-            if (!match) {
-              core.setFailed(
-                "Submodule pointers changed, but PR body is missing a '## Submodule Updates' section.",
-              );
-              return;
-            }
-
-            const rawSection = match[1]
-              .replace(/<!--[\s\S]*?-->/g, "")
-              .trim();
-
-            const compact = rawSection.replace(/[`*_>\-\s]/g, "").toLowerCase();
-            const invalid = new Set(["none", "n/a", "na", "nochange", "nochanges", "same"]);
-
-            if (!compact || compact.length < 15 || invalid.has(compact) || /describe\s+why/i.test(rawSection)) {
-              core.setFailed(
-                "Please provide a concrete explanation in '## Submodule Updates' (what changed and why).",
-              );
-              return;
-            }
-
-            core.info(`Submodule update notes validated for: ${touchedSubmodules.join(", ")}`);
