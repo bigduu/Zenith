@@ -60,6 +60,26 @@ test("wrapper workflows are read-only and own source validation", () => {
   }
 });
 
+test("main ruleset selects the three main PR checks from GitHub Actions", () => {
+  const config = JSON.parse(readFileSync(path.join(root, ".github/main-ruleset.json"), "utf8"));
+  assert.equal(config.target, "branch");
+  assert.equal(config.enforcement, "active");
+  assert.deepEqual(config.conditions, { ref_name: { include: ["refs/heads/main"], exclude: [] } });
+  assert.deepEqual(config.bypass_actors, []);
+  assert.deepEqual(config.rules.map(rule => rule.type).sort(), ["pull_request", "required_status_checks"]);
+  const { pull_request: pr, required_status_checks: checks } =
+    Object.fromEntries(config.rules.map(rule => [rule.type, rule.parameters]));
+  assert.equal(pr.required_approving_review_count, 0);
+  assert.equal(pr.required_review_thread_resolution, true);
+  const { workflows } = ownership(root, "--worktree");
+  const names = workflows.flatMap(workflow => Object.values(workflow.jobs)).sort();
+  assert.deepEqual(names, [
+    "Require Submodule Notes (PR)", "Validate Repository Policy", "Validate Submodule Pointers",
+  ]);
+  assert.equal(checks.strict_required_status_checks_policy, true);
+  assert.deepEqual(checks.required_status_checks, names.map(context => ({ context, integration_id: 15368 })));
+});
+
 test("workflow evidence reports its source and flags a missing or different workflow", (t) => {
   const cwd = fixture(t);
   mkdirSync(path.join(cwd, ".github/workflows"), { recursive: true });
@@ -159,6 +179,14 @@ test("the pointer workflow verifies a real checkout at the recorded commit", (t)
   });
   assert.equal(git(path.join(wrapper, modulePath), "rev-parse", "HEAD"), target);
   assert.ok(output.includes(target));
+
+  git(wrapper, "update-index", "--cacheinfo", `160000,${"f".repeat(40)},${modulePath}`);
+  git(wrapper, "commit", "--quiet", "-m", "Reference a nonexistent upstream revision");
+  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, "submodule-guard.cjs")], {
+    cwd: wrapper,
+    stdio: "pipe",
+    env: { ...process.env, BASE_SHA: base, GITHUB_EVENT_NAME: "pull_request", GIT_ALLOW_PROTOCOL: "file" },
+  }), error => error.status === 1 && error.stderr.toString().includes("submodule update"));
 });
 
 test("submodule notes require real heading and content on the changed paths", () => {
