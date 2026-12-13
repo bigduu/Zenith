@@ -1,0 +1,32 @@
+{
+  "name": "Zenith main metadata checks",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": { "include": ["refs/heads/main"], "exclude": [] }
+  },
+  "rules": [
+    {
+      "type": "pull_request",
+      "parameters": {
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_approving_review_count": 0,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "Require Submodule Notes (PR)", "integration_id": 15368 },
+          { "context": "Validate Repository Policy", "integration_id": 15368 },
+          { "context": "Validate Submodule Pointers", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}
