@@ -1,6 +1,5 @@
-Work in an isolated checkout. Keep each change with the repository that owns it.
-
-## Lotus Next and Bamboo
-
-File an Issue. Implement and test. Open a linked draft PR to `dev`.
-Pass independent review and required CI. Merge, verify, and close the Issue.
+Use isolated worktrees in owning repos.
+## Bamboo/Lotus Next
+Issue, test, linked draft PR to dev, peer review & CI, merge, verify, close.
+## Orchestration
+Fan out independent work. Cap waits. Batch reads. No script chains. Recheck blockers. Report phases.
