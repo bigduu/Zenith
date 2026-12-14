@@ -1,5 +1,5 @@
-Use isolated worktrees in owning repos.
-## Bamboo/Lotus Next
-Issue, test, linked draft PR to dev, peer review & CI, merge, verify, close.
-## Orchestration
+Isolate worktrees in owning repos.
+Redesign/refactor > patch.
 Fan out independent work. Cap waits. Batch reads. No script chains. Recheck blockers. Report phases.
+## Bamboo/Lotus Next
+Issue, test, linked dev draft PR, peer review+CI, merge, verify, close.
