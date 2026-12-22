@@ -1,48 +1,39 @@
-# Bodhi — your local-first AI agent workbench
+# Bodhi AI
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
+[Download](https://github.com/bigduu/Bodhi-AI/releases/latest) · [Interactive tour](https://bigduu.github.io/Pavilion/tour/?lang=en) · [Quickstart](#run-your-first-task) · [CLI & extensions](#cli-and-extensions) · [Roadmap](#roadmap) · [简体中文](./README.zh-CN.md)
 
-**Hand it a task. Watch every tool call. Keep the memory.** Bodhi is a desktop
-agent built on a Rust runtime: it works on your projects with tools, asks before
-risky actions and shows each step as it happens. This repository (codename
-Zenith) is the index for the desktop app, the agent runtime and its MCP tools.
+Bodhi is an open-source desktop AI assistant. Pick a project folder and a model, then ask Bodhi to read code, edit files, or run tests. In the same chat, you can inspect the files it read, review commands and their output, and respond to approval requests.
 
-[Download](https://github.com/bigduu/Bodhi-AI/releases/latest) · [Bamboo runtime docs](https://github.com/bigduu/Bamboo-agent/blob/dev/README.md) · [MIT](./LICENSE)
+Zenith is the source repository for Bodhi. Desktop users only need to install **Bodhi**. Prefer the terminal? Start with [Bamboo](https://github.com/bigduu/Bamboo-agent/blob/dev/README.md#try-it).
 
-- **Does the work, not just chat:** the Bamboo runtime has file, shell and web
-  tools, skills, MCP servers, sub-agents, cron schedules and workflows.
-- **Your choice of model:** Anthropic, OpenAI (and OpenAI-compatible endpoints),
-  and Gemini.
-- **Memory your other agents can share:** [Jiandu](https://github.com/bigduu/Jiandu)
-  is a local MCP memory server (BM25 + CJK, no embeddings) that Claude Code,
-  Codex and Cursor can use too.
-- **Reaches beyond the terminal:** drive native macOS/Windows apps with
-  [Nova](https://github.com/bigduu/Nova); send tasks from Feishu/Lark or Telegram
-  with [Magpie](https://github.com/bigduu/Magpie).
+**Is the website ready to launch?** Two subagents check the design and the build in parallel. All 24 tests pass. Open the design review and you’ll see what the tests missed — the mobile page has no cover image.
 
-![Lotus Next, the interface Bodhi opens, creates a project in Bamboo and selects its workspace for a new task.](docs/readme-refresh/demos/project-workspace.gif)
+![Two subagents finish their checks. Open the design review beside the main chat.](docs/readme-refresh/demos/delegation-en.gif)
 
-Recorded in a browser against Bamboo source with disposable demo data; it
-prepares project context without calling a model. [Static image](docs/readme-refresh/demos/project-workspace.png) · [Jiandu memory demo](docs/readme-refresh/demos/memory-console.gif) · [Nova browser demo](docs/readme-refresh/demos/browser-checklist.gif)
+*Recorded in the Lotus Next web interface with simulated Bamboo events. The sample results and animation speed are illustrative.*
 
-## Get started
+## Install Bodhi
 
-### Install from your terminal
+[Download the latest desktop release](https://github.com/bigduu/Bodhi-AI/releases/latest) for Apple Silicon Macs (macOS 13.5+), Windows (x64 or ARM64), or Linux (x64 or ARM64).
 
-Run this on Apple Silicon macOS 13.5+ or APT-based Linux x64:
+<details>
+<summary>Installer formats, terminal installation, and Homebrew</summary>
+
+| Platform | Installer suffix |
+| --- | --- |
+| macOS 13.5+ on Apple Silicon | `aarch64.dmg` |
+| Windows x64 or ARM64 | `x64-setup.exe` or `arm64-setup.exe` |
+| Linux x64 or ARM64 | `.AppImage`, `.deb`, or `.rpm` for your architecture |
+
+The macOS app is not yet notarized. For manual installs, see the [local signing script](https://github.com/bigduu/Bodhi-AI/blob/main/scripts/self-sign-macos-app.sh). The Windows installer is unsigned. [Track macOS signing](https://github.com/bigduu/Bodhi-AI/issues/75)
+
+**Terminal installation** works on the Macs listed above and on APT-based Linux x64. The [script](https://bigduu.github.io/Pavilion/install.sh) verifies the installer. On macOS it installs to `~/Applications`. On Linux it needs Python 3 or `jq` and prompts for sudo and APT confirmation.
 
 ```sh
 curl -q --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL https://bigduu.github.io/Pavilion/install.sh | sh
 ```
 
-The script verifies the latest stable installer and puts Bodhi in
-`~/Applications` on macOS. Linux requires Python 3 or `jq`. Follow the sudo
-and APT prompts to confirm installation.
-[Platform requirements and downloads](https://bigduu.github.io/Pavilion/download?lang=en#terminal-install)
-
-### Homebrew and manual installation
-
-**macOS with Homebrew**
+**Homebrew** is available on Apple Silicon Macs. `brew trust` trusts [this tap](https://github.com/bigduu/homebrew-tap) and its future packages. The cask re-signs Bodhi locally and also installs the Jiandu and Nova command-line tools.
 
 ```sh
 brew tap bigduu/tap
@@ -50,120 +41,102 @@ brew trust bigduu/tap
 brew install --cask bigduu/tap/bodhi
 ```
 
-`brew trust` trusts this tap, including its future packages; the cask also
-installs the Jiandu and Nova command-line tools. **Windows x64 / Linux x64 /
-macOS (manual):** download the installer (`-setup.exe`, `.AppImage` / `.deb` /
-`.rpm`, `.dmg`) from [Releases](https://github.com/bigduu/Bodhi-AI/releases/latest).
+</details>
 
-Then open **Settings → Provider** (shown as **设置 → 提供方** in the current release, whose settings screen is not translated yet), add a key for a model you can use, and try:
-*"Explain this folder, then suggest one small improvement."*
+## Run your first task
 
-> Local-first: the runtime and your data stay on your machine; requests to the
-> model provider you configure still go to that provider. macOS builds are not
-> notarized yet (the Homebrew cask re-signs the app locally; direct `.dmg`
-> installs can use the [self-sign script](https://github.com/bigduu/Bodhi-AI/blob/main/scripts/self-sign-macos-app.sh)),
-> and the Windows installer is unsigned. See [Bodhi #75](https://github.com/bigduu/Bodhi-AI/issues/75).
+1. **Open Bodhi.** On first launch, it downloads the engine and interface for you. If a download stalls, open **Download settings** on the startup screen to change the source or set a proxy.
+2. **Connect a model.** In **Settings → Provider**, add a provider, its key, and a model. Save, then select it for **Chat** under **Default model preferences** and confirm. Bodhi supports OpenAI, Anthropic, Gemini, and OpenAI-compatible endpoints.
+3. **Pick a project.** Start a new chat, choose your local Zenith folder or another project whose README documents how to run tests, and send this prompt.
 
-## Just want one piece?
+> Read the root README and give me this repository's own test command. Don't run it or change any files.
 
-| I want to… | Use | Install today |
-|---|---|---|
-| Let Claude Desktop, Cursor, Codex or Claude Code use my Mac or Windows apps | [Nova](https://github.com/bigduu/Nova/blob/master/README.md) | `brew install bigduu/tap/nova` (macOS) or the Windows zip |
-| Give my coding agents one shared memory | [Jiandu](https://github.com/bigduu/Jiandu/blob/main/README.md) | `brew install bigduu/tap/jiandu` or `cargo install jiandu-mcp --locked` |
-| Embed an agent loop in my own app (HTTP/WS or Rust SDK) | [Bamboo](https://github.com/bigduu/Bamboo-agent/blob/dev/README.md) | `cargo install bamboo-agent` |
-| Send tasks from Feishu/Lark or Telegram | [Magpie](https://github.com/bigduu/Magpie/blob/main/README.md) | Bamboo plugin from [Releases](https://github.com/bigduu/Magpie/releases/latest) |
-| Work on the web interface | [Lotus Next](https://github.com/bigduu/lotus-next/blob/main/README.md) | From source |
-| Run accounts, routing and quotas for a team (optional) | [Bodhi Server](https://github.com/bigduu/bodhi-server/blob/main/README.md) | From source / Docker |
-| Contribute to the website and guides | [Pavilion](https://github.com/bigduu/Pavilion/blob/main/README.md) | From source |
+<details>
+<summary>Find the test command in a sample README without running it</summary>
 
-## For contributors
+![Find the test command in a sample README without running it](docs/readme-refresh/demos/first-task-en.gif)
 
-The sections below are for developers working on the source. Bamboo is the core
-runtime; Lotus Next is its web interface; Bodhi wraps that experience in a
-desktop application and manages the Bamboo process. Nova adds computer and
-browser tools, Jiandu provides shared memory, and Magpie connects messaging
-platforms. The hosted account service (Bodhi Server) is optional.
+</details>
 
-### Releases versus this checkout
+Expand the file read in the chat to check the answer. For Zenith, it should match the test command under [Contributing](#contributing). When you're ready, follow up with “Run that command. If any tests fail, explain the first failure. Leave the code unchanged.”
 
-Module links open the upstream documentation; recursive clones retain the source
-pins recorded here. This repository pins eight source repositories. Those pins,
-upstream development branches and published binaries/packages can differ.
+Sessions stay on your computer. Model providers and remote tools you configure may receive file contents and command output from your task.
 
-Check the owning module's Releases page or package registry for published versions.
+## Follow a task on the Kanban board
 
-### Try the source locally
+Expand the blocked test card to see why it’s waiting for the build. As each step finishes, the board moves the cards and updates progress from 25% to 100%.
 
-For a packaged installation, use [Get started](#get-started). To develop the pinned source:
+![A blocked test waits for the build, then finishes.](docs/readme-refresh/demos/kanban-en.gif)
 
-```bash
-git clone --recursive https://github.com/bigduu/Zenith.git
+[Interactive tour](https://bigduu.github.io/Pavilion/tour/?lang=en) · Dispatch two subagents, add the missing cover and decide whether to allow `npm test`. The interactive example runs locally in your browser.
+
+## Benchmarks
+
+| What was measured | Result |
+| --- | --- |
+| [Bamboo history reads](https://github.com/bigduu/Bamboo-agent/pull/3663) | Warm P95 fell from 14.832 to **0.143 ms** over 50 in-process requests for the first 100 of 20,000 synthetic messages. Cold read with replay took 60.402 ms. Excludes model time. |
+| [Terminal-Bench 2.1 local subset](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/benchmarks/terminal-bench-2.1-2026-11-15/README.md) | Bamboo passed **60/78 tasks (76.92%)** with DS Flash high and Auto permissions. Of these, 51 exited normally and 9 passed verification after timeout. |
+| [Jiandu memory retrieval](https://github.com/bigduu/Jiandu#memory-benchmarks) | On 470 answerable LongMemEval-S questions, Jiandu v0.7.0 returned at least one labeled session in the top three for **92.8%** (436) and all labeled sessions for **73.4%** (345). |
+
+## CLI and extensions
+
+| I want to… | Where to start |
+| --- | --- |
+| Run the same task in a terminal or build an agent into my app | [Bamboo](https://github.com/bigduu/Bamboo-agent/blob/dev/README.md#try-it) provides a CLI, HTTP API, and Rust SDK. |
+| Split a goal across sessions and track progress | [Bamboo Supervisor](https://github.com/bigduu/Bamboo-agent/blob/dev/README.md#supervisor) assigns work and collects results. |
+| Share project decisions across Claude Code, Codex, and Cursor | Connect each client to the same local [Jiandu](https://github.com/bigduu/Jiandu/blob/main/README.md#install) memory store over MCP. |
+| Let an agent use desktop apps | Set up [Nova](https://github.com/bigduu/Nova/blob/master/README.md#install) and grant the system permissions you need. |
+| Continue a session from Feishu, Lark, or Telegram | Install [Magpie](https://github.com/bigduu/Magpie/blob/main/README.md#install) in Bamboo and configure your bot. |
+
+### More demos
+
+<details>
+<summary>Create the Harbor project and draft its first task</summary>
+
+![Create the Harbor project and draft its first task](docs/readme-refresh/demos/project-workspace-en.gif)
+
+</details>
+
+<details>
+<summary>Look up the Friday release rule in Jiandu’s local console</summary>
+
+![Look up the Friday release rule in Jiandu’s local console](docs/readme-refresh/demos/memory-console-en.gif)
+
+</details>
+
+<details>
+<summary>Have Nova confirm three checks and generate a review summary</summary>
+
+![Have Nova confirm three checks and generate a review summary](docs/readme-refresh/demos/browser-checklist-en.gif)
+
+</details>
+
+## Roadmap
+
+See [desktop releases](https://github.com/bigduu/Bodhi-AI/releases) for what has shipped. Join the design and implementation discussions in these public issues.
+
+- [Shared browser](https://github.com/bigduu/Zenith/issues/285) — Let the agent work in the browser page you're viewing.
+- [Desktop plugin management](https://github.com/bigduu/Zenith/issues/374) — Discover, install, and manage optional tools in Bodhi.
+- [Nova permissions](https://github.com/bigduu/Zenith/issues/185) — Reduce repeat permission prompts after Bodhi upgrades.
+
+## Contributing
+
+The [Bodhi desktop app](https://github.com/bigduu/Bodhi-AI/blob/main/docs/development.md) starts Bamboo and loads the [Lotus Next interface](https://github.com/bigduu/lotus-next/blob/main/README.md#try-it-from-source). Bamboo calls models and runs tools. Teams can use [Bodhi Server](https://github.com/bigduu/bodhi-server/blob/main/README.md) for accounts, routing, and quotas. [Pavilion](https://github.com/bigduu/Pavilion/blob/main/README.md) hosts the [website](https://bigduu.github.io/Pavilion/?lang=en) and guides.
+
+Zenith pins eight source repositories. These revisions can differ from the components the desktop app downloads. To check out the pinned sources together, run the following commands.
+
+```sh
+git clone --recurse-submodules https://github.com/bigduu/Zenith.git
 cd Zenith
-# If you cloned without --recursive:
-git submodule update --init --recursive
+git submodule status
 ```
 
-Start Bamboo in one terminal (Rust 1.95+, Cargo and Node.js required):
+For an existing clone, run `git submodule update --init --recursive` at the repository root. Submit feature changes to the repository that owns the code.
 
-```bash
-cd bamboo
-node scripts/frontend-package.cjs stage
-cargo run --locked --bin bamboo -- init
-cargo run --locked --bin bamboo -- serve --bind 127.0.0.1 --port 9562
+Run Zenith's repository policy tests from the root with Git, Node.js, and Ruby installed.
+
+```sh
+node --test scripts/repository-policy.test.cjs
 ```
 
-Start Lotus Next in another (Node.js >= 22.12 required):
-
-```bash
-cd lotus-next
-npm ci
-npm run dev -- --host 127.0.0.1
-```
-
-Open `http://127.0.0.1:9563`. Vite proxies API and stream requests to Bamboo on port 9562. The interface needs that backend; configure a supported model provider in the app before asking an agent to work. See [Bamboo's configuration and access boundaries](https://github.com/bigduu/Bamboo-agent/blob/dev/README.md).
-
-For the desktop development workflow, install the [Bodhi prerequisites](https://github.com/bigduu/Bodhi-AI/blob/main/README.md) and Lotus Next dependencies as above. From the `lotus-next/` directory, switch to its sibling desktop module:
-
-```bash
-cd ../bodhi
-npm ci
-npm run tauri:dev
-```
-
-This command builds the local Bamboo sidecar and starts frontend HMR. It needs a supported graphical desktop and native build dependencies. Headless Linux browser verification is not verification of the macOS or Windows desktop app.
-
-### How the pieces fit
-
-```mermaid
-graph LR
-  Bodhi["Bodhi · desktop shell"] -->|starts and health-checks| Bamboo["Bamboo · agent runtime"]
-  Lotus["Lotus Next · web UI"] -->|HTTP + /v2/stream WebSocket| Bamboo
-  Bodhi -->|loads| Lotus
-  Bamboo -->|memory| Jiandu["Jiandu · filesystem memory / MCP"]
-  Bamboo -->|optional tools| Nova["Nova · browser / computer use MCP"]
-  Magpie["Magpie · messaging connector"] --> Bamboo
-  Bamboo -. optional proxy .-> Server["Bodhi Server · accounts / routing / quota"]
-  Pavilion["Pavilion · website / docs"] -. explains .-> Bodhi
-```
-
-Packaged Bamboo and Bodhi builds consume a verified, locked Lotus Next artifact. The checkout of `lotus-next/` can be newer than that artifact. Legacy `@bigduu/lotus` remains a fixed registry rollback option, not a ninth submodule.
-
-Nova's native capabilities depend on the operating system and granted permissions. Its source browser launcher and native desktop API are separate paths. Jiandu owns memory persistence and lexical recall; the host decides what to remember and when to generate Dream snapshots. Magpie needs separate platform credentials for live messaging.
-
-### Contributing and release coordination
-
-Zenith owns documentation and eight gitlinks; feature code and publication live in the modules. Use isolated branches and follow [AGENTS.md](./AGENTS.md). `git submodule status` shows the checked-out revisions; initialization preserves the recorded pins. Updating them is a separate reviewed change, not a prerequisite for publishing Bodhi.
-
-The producer repositories publish their own releases. The exact platform and artifact requirements live in the [Bodhi release playbook](https://github.com/bigduu/Bodhi-AI/blob/main/docs/releasing.md), the [Bamboo publisher](https://github.com/bigduu/Bamboo-agent/blob/main/.github/workflows/publish-crate.yml), and the [Lotus Next publisher](https://github.com/bigduu/lotus-next/blob/main/.github/workflows/publish-npm.yml).
-
-Bamboo and Bodhi verify the exact published inputs recorded in their consumer locks. Zenith gitlinks track accepted source for development. Repository Policy and Submodule Guard validate those wrapper changes.
-
-The [Homebrew tap](https://github.com/bigduu/homebrew-tap) follows the verified stable releases of Bodhi, Jiandu, and Nova through an update PR checked on ARM64 and Intel macOS. Run `brew update`, then `brew upgrade bigduu/tap/jiandu bigduu/tap/nova` and `brew upgrade --cask bigduu/tap/bodhi` to upgrade installed packages; newer source code alone does not advance the tap.
-
-- [Bamboo architecture](https://github.com/bigduu/Bamboo-agent/blob/dev/docs/design/architecture-overview.md)
-- [Pavilion repository map in site source](https://github.com/bigduu/Pavilion/blob/main/src/constants.ts)
-
-## License
-
-Project-owned code and documentation are licensed under the [MIT License](./LICENSE).
-Third-party components retain their respective licenses and copyright notices.
+[Contributor instructions](./AGENTS.md) · [Delivery workflow](docs/delivery-workflow.md) · [Bodhi release guide](https://github.com/bigduu/Bodhi-AI/blob/main/docs/releasing.md) · [MIT license](./LICENSE)
