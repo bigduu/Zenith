@@ -32,6 +32,7 @@ get_repo() {
   case "$1" in
     zenith)   echo "bigduu/Zenith" ;;
     bamboo)   echo "bigduu/Bamboo-agent" ;;
+    dubhive)  echo "bigduu/Dubhive" ;;
     lotus)    echo "bigduu/Lotus" ;;
     bodhi)    echo "bigduu/Bodhi" ;;
     pavilion) echo "bigduu/Pavilion" ;;
@@ -39,7 +40,7 @@ get_repo() {
   esac
 }
 
-ALL_MODULES="zenith bamboo lotus bodhi pavilion"
+ALL_MODULES="zenith bamboo dubhive lotus bodhi pavilion"
 
 sync_labels() {
   local repo="$1"
