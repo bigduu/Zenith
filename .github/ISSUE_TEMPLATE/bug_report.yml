@@ -11,6 +11,7 @@ body:
       options:
         - bamboo
         - lotus-next
+        - dubhive
         - bodhi
         - bodhi-server
         - pavilion

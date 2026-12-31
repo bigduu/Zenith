@@ -22,3 +22,6 @@
 [submodule "jiandu"]
 	path = jiandu
 	url = https://github.com/bigduu/Jiandu.git
+[submodule "dubhive"]
+	path = dubhive
+	url = https://github.com/bigduu/Dubhive.git

@@ -123,7 +123,9 @@ See [desktop releases](https://github.com/bigduu/Bodhi-AI/releases) for what has
 
 The [Bodhi desktop app](https://github.com/bigduu/Bodhi-AI/blob/main/docs/development.md) starts Bamboo and loads the [Lotus Next interface](https://github.com/bigduu/lotus-next/blob/main/README.md#try-it-from-source). Bamboo calls models and runs tools. Teams can use [Bodhi Server](https://github.com/bigduu/bodhi-server/blob/main/README.md) for accounts, routing, and quotas. [Pavilion](https://github.com/bigduu/Pavilion/blob/main/README.md) hosts the [website](https://bigduu.github.io/Pavilion/?lang=en) and guides.
 
-Zenith pins eight source repositories. These revisions can differ from the components the desktop app downloads. To check out the pinned sources together, run the following commands.
+[Dubhive](https://github.com/bigduu/Dubhive) is an optional project coordination platform in design. It will manage goals, tickets, boards and scheduling across execution hosts. Bamboo can run local tasks independently.
+
+Zenith pins nine source repositories. These revisions can differ from the components the desktop app downloads. To check out the pinned sources together, run the following commands.
 
 ```sh
 git clone --recurse-submodules https://github.com/bigduu/Zenith.git

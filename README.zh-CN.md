@@ -123,7 +123,9 @@ brew install --cask bigduu/tap/bodhi
 
 [菩提桌面端](https://github.com/bigduu/Bodhi-AI/blob/main/docs/development.zh-CN.md)负责启动 Bamboo 和加载 [Lotus Next 界面](https://github.com/bigduu/lotus-next/blob/main/README.zh-CN.md#从源码试用)。Bamboo 连接模型并执行工具。[Bodhi Server](https://github.com/bigduu/bodhi-server/blob/main/README.zh-CN.md) 为团队提供可选的账号、路由和配额服务。[Pavilion](https://github.com/bigduu/Pavilion/blob/main/README.zh-CN.md) 维护[官网](https://bigduu.github.io/Pavilion/?lang=zh)和使用指南。
 
-Zenith 记录了八个子仓库的源码版本，可能与桌面版实际下载的组件版本不同。要一起检出这些源码，运行以下命令。
+[Dubhive（枢巢）](https://github.com/bigduu/Dubhive/blob/main/README.zh-CN.md) 是规划中的可选项目协作平台，负责目标、工单、看板与跨主机调度。Bamboo 可以独立完成本机任务。
+
+Zenith 记录了九个子仓库的源码版本，可能与桌面版实际下载的组件版本不同。要一起检出这些源码，运行以下命令。
 
 ```sh
 git clone --recurse-submodules https://github.com/bigduu/Zenith.git
